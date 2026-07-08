@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OVA - Carrera del Saber Expositivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@400;600&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET Y VARIABLES ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --azul-noche: #0F172A;
+            --azul-profundo: #1E293B;
+            --azul-medio: #334155;
+            --mostaza: #EAB308;
+            --mostaza-oscuro: #CA8A04;
+            --mostaza-claro: #FDE047;
+            --blanco: #F8FAFC;
+            --gris-claro: #E2E8F0;
+            --gris-medio: #94A3B8;
+            --negro: #0B1120;
+            --sombra: 0 8px 30px rgba(0,0,0,0.5);
+            --border-radius: 30px;
+            --fuente-titulo: 'Montserrat', sans-serif;
+            --fuente-cuerpo: 'Open Sans', sans-serif;
+            --fuente-mono: 'Roboto Mono', monospace;
+        }
+        body {
+            font-family: var(--fuente-cuerpo);
+            background: var(--azul-noche);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background-image: radial-gradient(circle at 20% 30%, rgba(234,179,8,0.08) 0%, transparent 40%),
+                              radial-gradient(circle at 80% 70%, rgba(59,130,246,0.05) 0%, transparent 50%);
+        }
+        #app {
+            max-width: 1100px;
+            width: 100%;
+            background: var(--azul-profundo);
+            border-radius: var(--border-radius);
+            padding: 25px 30px 35px;
+            box-shadow: var(--sombra);
+            border: 3px solid var(--mostaza);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        #app::before {
+            content: "🌙✨";
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            font-size: 4rem;
+            opacity: 0.06;
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+        #app::after {
+            content: "📚🌙";
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            font-size: 4rem;
+            opacity: 0.06;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        /* ===== HEADER UNAD ===== */
+        .header-unad {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: var(--azul-noche);
+            border-radius: 20px;
+            padding: 12px 25px;
+            margin-bottom: 20px;
+            border-left: 6px solid var(--mostaza);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .header-unad .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-unad .logo .shield {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        .header-unad .logo h1 {
+            font-family: var(--fuente-titulo);
+            font-weight: 900;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            color: var(--blanco);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            letter-spacing: 1px;
+        }
+        .header-unad .logo h1 small {
+            font-weight: 400;
+            font-size: 0.6em;
+            display: block;
+            color: var(--mostaza);
+            text-shadow: none;
+        }
+        .header-unad .info {
+            font-family: var(--fuente-titulo);
+            font-weight: 600;
+            font-size: clamp(0.7rem, 1.5vw, 1rem);
+            color: var(--blanco);
+            text-align: right;
+            background: rgba(15,23,42,0.7);
+            padding: 6px 16px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--mostaza-oscuro);
+        }
+        .header-unad .info span {
+            display: inline-block;
+            background: var(--mostaza);
+            color: var(--azul-noche);
+            padding: 0 12px;
+            border-radius: 30px;
+            font-weight: 800;
+            margin-left: 4px;
+        }
+
+        /* ===== PANTALLAS ===== */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeSlide 0.5s ease;
+        }
+        .screen.active { display: flex; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== BOTONES ===== */
+        .btn {
+            font-family: var(--fuente-titulo);
+            font-weight: 700;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 60px;
+            background: var(--mostaza);
+            color: var(--azul-noche);
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 0 var(--mostaza-oscuro);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            touch-action: manipulation;
+        }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--mostaza-oscuro); }
+        .btn:disabled { opacity: 0.5; transform: translateY(4px); box-shadow: 0 2px 0 var(--mostaza-oscuro); pointer-events: none; }
+        .btn-primary { background: #3B82F6; color: white; box-shadow: 0 6px 0 #1D4ED8; }
+        .btn-primary:active { box-shadow: 0 2px 0 #1D4ED8; }
+        .btn-success { background: #22C55E; color: white; box-shadow: 0 6px 0 #15803D; }
+        .btn-success:active { box-shadow: 0 2px 0 #15803D; }
+        .btn-outline { background: transparent; border: 3px solid var(--mostaza); color: var(--mostaza); box-shadow: none; }
+        .btn-outline:active { transform: translateY(4px); }
+
+        /* ===== FORMULARIOS ===== */
+        .form-card {
+            background: var(--azul-medio);
+            border-radius: var(--border-radius);
+            padding: 28px 25px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+            margin: 10px 0;
+            border: 1px solid var(--gris-medio);
+        }
+        .form-card label {
+            display: block;
+            font-weight: 700;
+            color: var(--mostaza);
+            margin-top: 12px;
+            font-size: 0.95rem;
+        }
+        .form-card input, .form-card select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gris-medio);
+            border-radius: 40px;
+            font-size: 1rem;
+            font-family: var(--fuente-cuerpo);
+            transition: border 0.2s;
+            background: var(--blanco);
+            margin-top: 4px;
+        }
+        .form-card input:focus, .form-card select:focus {
+            outline: none;
+            border-color: var(--mostaza);
+            box-shadow: 0 0 0 3px rgba(234,179,8,0.2);
+        }
+        .form-card .btn { margin-top: 20px; width: 100%; justify-content: center; }
+
+        /* ===== SELECCIÓN DE ROL ===== */
+        .role-selector {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .role-card {
+            background: var(--azul-medio);
+            border-radius: var(--border-radius);
+            padding: 30px 25px;
+            text-align: center;
+            cursor: pointer;
+            border: 4px solid transparent;
+            transition: all 0.3s ease;
+            flex: 1 1 200px;
+            max-width: 280px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .role-card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(0,0,0,0.5); }
+        .role-card.selected { border-color: var(--mostaza); background: var(--azul-profundo); }
+        .role-card .emoji { font-size: 4rem; display: block; margin-bottom: 10px; }
+        .role-card h3 { font-family: var(--fuente-titulo); color: var(--blanco); }
+        .role-card p { color: var(--gris-claro); font-size: 0.9rem; margin-top: 6px; }
+
+        /* ===== JUEGO ===== */
+        .game-container {
+            width: 100%;
+        }
+        .track-container {
+            width: 100%;
+            background: var(--azul-noche);
+            border-radius: 60px;
+            padding: 12px 8px;
+            margin: 12px 0 16px;
+            border: 3px solid var(--mostaza-oscuro);
+            position: relative;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .track {
+            width: 100%;
+            height: 50px;
+            background: #1E293B;
+            border-radius: 40px;
+            position: relative;
+            overflow: visible;
+            background-image: repeating-linear-gradient(90deg, #334155 0px, #334155 15px, #1E293B 15px, #1E293B 30px);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .track .marker {
+            position: absolute;
+            top: -12px;
+            width: 8px;
+            height: 74px;
+            background: var(--mostaza);
+            border-radius: 4px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 12px var(--mostaza);
+            z-index: 2;
+            transition: left 0.3s ease;
+        }
+        .track .marker::after {
+            content: "🏁";
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        .track .player-container, .track .machine-container {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 3;
+            line-height: 1;
+        }
+        .track .player-container { top: 28%; }
+        .track .machine-container { top: 72%; }
+        .track .player-icon, .track .machine-icon { font-size: 2.2rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+        .track .player-name, .track .machine-name {
+            font-family: var(--fuente-titulo);
+            font-weight: 700;
+            font-size: 0.65rem;
+            color: var(--blanco);
+            background: var(--azul-noche);
+            padding: 0 12px;
+            border-radius: 30px;
+            white-space: nowrap;
+            margin-top: 2px;
+            border: 1px solid var(--mostaza);
+        }
+        .track .machine-name { border-color: #3B82F6; }
+        .track .progress-label {
+            position: absolute;
+            bottom: -26px;
+            font-family: var(--fuente-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--mostaza);
+            background: var(--azul-noche);
+            padding: 0 12px;
+            border-radius: 30px;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            border: 1px solid var(--gris-medio);
+        }
+        .track .machine-thought {
+            position: absolute;
+            top: -38px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            background: var(--azul-noche);
+            padding: 4px 18px;
+            border-radius: 40px;
+            color: var(--mostaza);
+            font-family: var(--fuente-titulo);
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            border: 1px solid var(--mostaza);
+        }
+        .track .machine-thought.active { opacity: 1; }
+
+        .question-box {
+            background: var(--azul-profundo);
+            border-radius: var(--border-radius);
+            padding: 22px 20px;
+            width: 100%;
+            box-shadow: 0 6px 0 var(--azul-noche);
+            margin: 10px 0;
+            border: 1px solid var(--gris-medio);
+        }
+        .question-text {
+            font-family: var(--fuente-titulo);
+            font-weight: 700;
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            color: var(--blanco);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .option-btn {
+            background: var(--azul-medio);
+            border: 3px solid var(--gris-medio);
+            border-radius: 40px;
+            padding: 14px 12px;
+            font-family: var(--fuente-cuerpo);
+            font-weight: 600;
+            font-size: clamp(0.85rem, 2vw, 1.1rem);
+            color: var(--blanco);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 0 var(--azul-noche);
+            touch-action: manipulation;
+        }
+        .option-btn:active { transform: translateY(4px); box-shadow: 0 0px 0 var(--azul-noche); }
+        .option-btn.correct { background: #22C55E; border-color: #16A34A; box-shadow: 0 4px 0 #15803D; }
+        .option-btn.wrong { background: #EF4444; border-color: #DC2626; box-shadow: 0 4px 0 #B91C1C; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.6; }
+        .option-btn .letter {
+            font-family: var(--fuente-titulo);
+            font-weight: 900;
+            background: var(--azul-noche);
+            color: var(--mostaza);
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 14px;
+            background: var(--azul-medio);
+            border-radius: 40px;
+            overflow: hidden;
+            margin: 6px 0 12px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: #3B82F6;
+            border-radius: 40px;
+            transition: width 0.2s linear, background 0.3s;
+        }
+        .timer-fill.warning { background: var(--mostaza); }
+        .timer-fill.danger { background: #EF4444; animation: pulse 0.5s infinite alternate; }
+        @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+        .feedback {
+            width: 100%;
+            border-radius: var(--border-radius);
+            padding: 16px 20px;
+            margin: 12px 0 8px;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            background: var(--azul-medio);
+            border-left: 8px solid var(--mostaza);
+            display: none;
+            box-shadow: 0 4px 0 var(--azul-noche);
+            color: var(--blanco);
+        }
+        .feedback.show { display: block; animation: fadeSlide 0.3s ease; }
+        .feedback.correct { background: #064E3B; border-left-color: #22C55E; }
+        .feedback.wrong { background: #7F1D1D; border-left-color: #EF4444; }
+        .feedback .ref {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 6px;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-family: var(--fuente-mono);
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            color: var(--mostaza);
+            background: var(--azul-noche);
+            padding: 8px 18px;
+            border-radius: 60px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            border: 1px solid var(--gris-medio);
+        }
+        .stats span { display: flex; align-items: center; gap: 6px; }
+
+        /* ===== PANEL DOCENTE ===== */
+        .panel-docente {
+            width: 100%;
+        }
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 15px 0;
+            align-items: center;
+            background: var(--azul-medio);
+            padding: 12px 18px;
+            border-radius: var(--border-radius);
+        }
+        .filtros select, .filtros input {
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 2px solid var(--gris-medio);
+            font-family: var(--fuente-cuerpo);
+            flex: 1 1 150px;
+            background: var(--blanco);
+        }
+        .tabla-estudiantes {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--azul-profundo);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            margin: 12px 0;
+        }
+        .tabla-estudiantes table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .tabla-estudiantes th {
+            background: var(--azul-noche);
+            color: var(--mostaza);
+            padding: 12px 10px;
+            text-align: left;
+            font-family: var(--fuente-titulo);
+            font-weight: 700;
+        }
+        .tabla-estudiantes td {
+            padding: 10px;
+            border-bottom: 1px solid var(--gris-medio);
+            vertical-align: middle;
+            color: var(--blanco);
+        }
+        .tabla-estudiantes tr:hover td { background: var(--azul-medio); }
+        .tabla-estudiantes .btn-small {
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            border-radius: 30px;
+            background: var(--mostaza);
+            color: var(--azul-noche);
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .tabla-estudiantes .btn-small:hover { transform: scale(1.05); }
+
+        .dashboard-kpi {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .kpi-card {
+            background: var(--azul-profundo);
+            border-radius: 20px;
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-left: 6px solid var(--mostaza);
+        }
+        .kpi-card .numero {
+            font-family: var(--fuente-titulo);
+            font-weight: 900;
+            font-size: 2rem;
+            color: var(--mostaza);
+        }
+        .kpi-card .etiqueta {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gris-claro);
+            font-weight: 600;
+        }
+
+        .grafico-container {
+            background: var(--azul-profundo);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .grafico-container canvas {
+            width: 100% !important;
+            max-height: 250px;
+        }
+
+        /* ===== MODAL INFORME ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: var(--azul-profundo);
+            border-radius: var(--border-radius);
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: fadeSlide 0.3s ease;
+            position: relative;
+            border: 2px solid var(--mostaza);
+        }
+        .modal-content .close-btn {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: var(--azul-medio);
+            border: none;
+            font-size: 1.8rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s;
+            color: var(--blanco);
+        }
+        .modal-content .close-btn:hover { background: var(--gris-medio); }
+        .modal-content h3 { color: var(--mostaza); font-family: var(--fuente-titulo); }
+        .modal-content .col { background: var(--azul-medio); padding: 16px; border-radius: 20px; }
+        .modal-content .col h4 { color: var(--mostaza); font-family: var(--fuente-titulo); }
+        .modal-content .col ul { list-style: none; padding: 0; color: var(--blanco); }
+        .modal-content .col li { padding: 4px 0; border-bottom: 1px solid var(--gris-medio); }
+
+        /* ===== RESULTADOS ===== */
+        .result-box {
+            background: var(--azul-profundo);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 6px 0 var(--azul-noche);
+            border: 1px solid var(--gris-medio);
+            color: var(--blanco);
+        }
+        .result-box h2 { color: var(--mostaza); font-family: var(--fuente-titulo); }
+        .result-box .big-emoji { font-size: 4rem; }
+        .result-box .result-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 18px 0; }
+        .result-box .stat-item { background: var(--azul-medio); padding: 12px; border-radius: 20px; }
+        .result-box .stat-item .value { font-size: 2rem; font-weight: 900; color: var(--mostaza); }
+        .result-box .qualitative { background: var(--azul-medio); border-radius: 20px; padding: 16px; margin: 12px 0; text-align: left; }
+        .result-box .qualitative .badge { display: inline-block; background: var(--mostaza); color: var(--azul-noche); padding: 4px 18px; border-radius: 40px; font-weight: 700; font-size: 0.9rem; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 700px) {
+            #app { padding: 15px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .header-unad { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .header-unad .info { text-align: left; width: 100%; }
+            .role-selector { flex-direction: column; align-items: center; }
+            .role-card { max-width: 100%; width: 100%; }
+            .dashboard-kpi { grid-template-columns: 1fr 1fr; }
+            .result-box .result-stats { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 450px) {
+            .filtros { flex-direction: column; }
+            .filtros select, .filtros input { width: 100%; }
+        }
+
+        /* ===== UTILIDADES ===== */
+        .mt-8 { margin-top: 8px; }
+        .mb-8 { margin-bottom: 8px; }
+        .text-center { text-align: center; }
+        .w-full { width: 100%; }
+        .hidden { display: none !important; }
+        .flex-center { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .tag {
+            display: inline-block;
+            background: var(--mostaza);
+            color: var(--azul-noche);
+            padding: 2px 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+
+    <!-- ===== HEADER UNAD ===== -->
+    <header class="header-unad">
+        <div class="logo">
+            <span class="shield">🏛️</span>
+            <h1>UNAD <small>Plan Integral de Cobertura – PIC-ET</small></h1>
+        </div>
+        <div class="info">
+            Competencias Comunicativas <span>Módulo 6</span><br>
+            Valle del Guamuez · 2026
+        </div>
+    </header>
+
+    <!-- ===== PANTALLA SELECCIÓN DE ROL ===== -->
+    <div id="screen-role" class="screen active">
+        <h2 style="font-family:var(--fuente-titulo);color:var(--mostaza);font-weight:800;text-align:center;font-size:clamp(1.6rem,5vw,2.8rem);">🏁 Carrera del Saber Expositivo</h2>
+        <p style="text-align:center;color:var(--gris-claro);max-width:500px;margin:0 auto 20px;">Elige tu perfil para acceder al juego o al panel de seguimiento docente.</p>
+        <div class="role-selector">
+            <div class="role-card" data-role="student">
+                <span class="emoji">🎓</span>
+                <h3>Estudiante</h3>
+                <p>Juega, aprende y compite contra la Máquina UNAD.</p>
+            </div>
+            <div class="role-card" data-role="teacher">
+                <span class="emoji">👨‍🏫</span>
+                <h3>Docente</h3>
+                <p>Monitorea el progreso, revisa informes y exporta datos.</p>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="btnRoleContinue" disabled style="margin-top:10px;">Continuar</button>
+        <p id="roleHint" style="font-size:0.9rem;color:var(--gris-medio);margin-top:6px;">Selecciona un rol para continuar</p>
+    </div>
+
+    <!-- ===== REGISTRO ESTUDIANTE ===== -->
+    <div id="screen-student-reg" class="screen">
+        <h3 style="font-family:var(--fuente-titulo);color:var(--mostaza);">📝 Datos del Estudiante</h3>
+        <div class="form-card">
+            <label>Nombres completos</label>
+            <input type="text" id="studentName" placeholder="Ej. María José">
+            <label>Apellidos completos</label>
+            <input type="text" id="studentLastName" placeholder="Ej. Pérez Gómez">
+            <label>Grado</label>
+            <select id="studentGrade">
+                <option value="10">10°</option>
+                <option value="11">11°</option>
+            </select>
+            <label>Institución Educativa</label>
+            <select id="studentSchool">
+                <option value="IE LA LIBERTAD">IE LA LIBERTAD</option>
+                <option value="IE LA LIBERTAD NOCTURNA">IE LA LIBERTAD NOCTURNA</option>
+                <option value="IERJAS-ELPLACER">IERJAS-ELPLACER</option>
+                <option value="IER EL CAIRO">IER EL CAIRO</option>
+                <option value="IE VALLE DEL GUAMUEZ">IE VALLE DEL GUAMUEZ</option>
+            </select>
+            <label>Género</label>
+            <select id="studentGender">
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Otro">Otro</option>
+            </select>
+            <button class="btn btn-success" id="btnStudentRegister">🎮 Iniciar Juego</button>
+        </div>
+        <button class="btn btn-outline" id="btnBackRole" style="margin-top:10px;">⬅ Volver</button>
+    </div>
+
+    <!-- ===== REGISTRO DOCENTE ===== -->
+    <div id="screen-teacher-reg" class="screen">
+        <h3 style="font-family:var(--fuente-titulo);color:var(--mostaza);">👨‍🏫 Datos del Docente</h3>
+        <div class="form-card">
+            <label>Nombre completo</label>
+            <input type="text" id="teacherName" placeholder="Ej. Stiven Eduardo T. Bermúdez">
+            <label>Correo institucional UNAD</label>
+            <input type="email" id="teacherEmail" placeholder="docente@unad.edu.co">
+            <button class="btn btn-primary" id="btnTeacherRegister">📊 Panel de Seguimiento</button>
+        </div>
+        <button class="btn btn-outline" id="btnBackRole2" style="margin-top:10px;">⬅ Volver</button>
+    </div>
+
+    <!-- ===== JUEGO ===== -->
+    <div id="screen-game" class="screen">
+        <div class="game-container" id="gameContainer">
+            <!-- Se llena dinámicamente -->
+        </div>
+    </div>
+
+    <!-- ===== RESULTADOS ===== -->
+    <div id="screen-result" class="screen">
+        <div class="result-box">
+            <div class="big-emoji" id="resultEmoji">🏆</div>
+            <h2 id="resultTitle">¡Victoria!</h2>
+            <p id="resultSub" style="font-weight:600;">Has superado a la Máquina UNAD</p>
+            <div class="result-stats">
+                <div class="stat-item"><div class="label" style="font-size:0.75rem;text-transform:uppercase;color:var(--gris-claro);">Nota final</div><div class="value" id="finalGrade">0.0</div></div>
+                <div class="stat-item"><div class="label" style="font-size:0.75rem;text-transform:uppercase;color:var(--gris-claro);">Aciertos</div><div class="value" id="finalHits">0/4</div></div>
+                <div class="stat-item"><div class="label" style="font-size:0.75rem;text-transform:uppercase;color:var(--gris-claro);">Tiempo promedio</div><div class="value" id="finalAvgTime">0s</div></div>
+            </div>
+            <div class="qualitative">
+                <div class="badge">📊 Análisis cualitativo</div>
+                <div id="qualitativeText" style="margin-top:8px;font-weight:600;"></div>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+                <button class="btn btn-warning" id="btnRetry">🔄 Reintentar</button>
+                <button class="btn btn-primary" id="btnHomeStudent">🏠 Inicio</button>
+            </div>
+            <div style="margin-top:12px;font-size:0.8rem;color:var(--gris-medio);">Partida guardada en el historial</div>
+        </div>
+    </div>
+
+    <!-- ===== PANEL DOCENTE ===== -->
+    <div id="screen-teacher-panel" class="screen">
+        <div class="panel-docente">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <h3 style="font-family:var(--fuente-titulo);color:var(--mostaza);">📊 Panel de Seguimiento Docente</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-success" id="btnExportCSV" style="padding:8px 20px;font-size:0.9rem;">📥 Exportar CSV</button>
+                    <button class="btn btn-primary" id="btnExportJSON" style="padding:8px 20px;font-size:0.9rem;">📄 Exportar JSON</button>
+                    <button class="btn" id="btnReportNotes" style="padding:8px 20px;font-size:0.9rem;background:#EAB308;color:#0F172A;box-shadow:0 6px 0 #CA8A04;">📤 Reportar Notas</button>
+                </div>
+            </div>
+
+            <div class="dashboard-kpi" id="kpiContainer">
+                <div class="kpi-card"><div class="numero" id="kpiTotalEst">0</div><div class="etiqueta">Estudiantes</div></div>
+                <div class="kpi-card"><div class="numero" id="kpiPromedio">0.0</div><div class="etiqueta">Promedio General</div></div>
+                <div class="kpi-card"><div class="numero" id="kpiAprobacion">0%</div><div class="etiqueta">Tasa Aprobación</div></div>
+                <div class="kpi-card"><div class="numero" id="kpiPartidas">0</div><div class="etiqueta">Partidas Totales</div></div>
+            </div>
+
+            <div class="filtros">
+                <select id="filterSchool"><option value="">Todas las instituciones</option></select>
+                <select id="filterGrade"><option value="">Todos los grados</option></select>
+                <select id="filterGender"><option value="">Todos los géneros</option></select>
+                <input type="text" id="filterName" placeholder="Buscar por nombre..." style="flex:2;">
+            </div>
+
+            <div class="grafico-container">
+                <canvas id="chartCanvas" height="200"></canvas>
+            </div>
+
+            <div class="tabla-estudiantes" id="tablaContainer">
+                <table>
+                    <thead><tr><th>Estudiante</th><th>Institución</th><th>Grado</th><th>Género</th><th>Nota</th><th>Partidas</th><th>Acción</th></tr></thead>
+                    <tbody id="tablaBody"></tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-outline" id="btnBackRole3" style="margin-top:16px;">⬅ Volver al inicio</button>
+        </div>
+    </div>
+
+    <!-- ===== MODAL INFORME ===== -->
+    <div class="modal-overlay" id="modalInforme">
+        <div class="modal-content">
+            <button class="close-btn" id="modalClose">✕</button>
+            <h3 id="modalStudentName">Informe de Estudiante</h3>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ================================================================
+//  BANCO DE PREGUNTAS CON "CASCARILLA" (4 niveles)
+// ================================================================
+const QUESTION_BANK = {
+    0: [
+        {
+            section: "Propósito del texto expositivo",
+            question: "En el contexto académico, ¿qué función cumple principalmente el texto expositivo según los autores del módulo?",
+            options: [
+                "Transmitir información clara que permita la representación mental de un tema específico.",
+                "Convencer al lector mediante argumentos emocionales sobre un tema polémico.",
+                "Narrar experiencias personales del autor para ejemplificar un concepto.",
+                "Describir detalladamente un objeto o persona sin intención explicativa."
+            ],
+            correct: 0,
+            explanation: "Hernández Narváez y Ramírez Bravo (2013) señalan que el propósito es transmitir información clara para hacer comprensible un tema, facilitando su representación mental."
+        },
+        {
+            section: "Desafíos del texto expositivo",
+            question: "¿Cuál es la razón principal por la que el texto expositivo representa un desafío para los estudiantes universitarios?",
+            options: [
+                "Su estructura particular exige un manejo complejo de la información y la organización.",
+                "Porque los profesores exigen un estilo literario muy elaborado.",
+                "Debido a que los temas siempre son muy extensos y aburridos.",
+                "Porque requiere el uso de un lenguaje poético y metafórico."
+            ],
+            correct: 0,
+            explanation: "Hernández Narváez y Ramírez Bravo (2013) indican que es el género más utilizado pero uno de los más difíciles por su estructura particular."
+        },
+        {
+            section: "Planificación del texto",
+            question: "En la fase de planificación, ¿qué elemento es considerado crítico para evitar textos incoherentes según Álvarez y Ramírez?",
+            options: [
+                "Definir el destinatario, el propósito y el registro lingüístico.",
+                "Escribir todas las ideas sin orden previo para luego organizarlas.",
+                "Seleccionar únicamente fuentes de internet sin verificar su calidad.",
+                "Redactar directamente la introducción sin un esquema previo."
+            ],
+            correct: 0,
+            explanation: "Álvarez Angulo y Ramírez Bravo (2010, p. 86) afirman que la planificación debe definir destinatario, propósito y registro lingüístico."
+        },
+        {
+            section: "Estructura del texto expositivo",
+            question: "¿Cuál de las siguientes opciones describe correctamente la superestructura tripartita del texto expositivo?",
+            options: [
+                "Introducción (presenta el tema), desarrollo (expone información detallada) y conclusión (sintetiza y reflexiona).",
+                "Inicio (plantea el problema), nudo (desarrolla conflictos) y desenlace (resuelve la trama).",
+                "Tesis (afirmación principal), argumentos (pruebas) y cierre (reafirmación).",
+                "Contexto (marco histórico), análisis (datos) y pronóstico (futuro)."
+            ],
+            correct: 0,
+            explanation: "Tineo Tiquillahuanca (2023, p. 189) describe la superestructura tripartita: introducción, desarrollo y conclusión."
+        }
+    ],
+    1: [
+        {
+            section: "Párrafos de desarrollo",
+            question: "Según el modelo didáctico propuesto por Tineo Tiquillahuanca, ¿qué característica debe tener cada párrafo de desarrollo para garantizar claridad?",
+            options: [
+                "Contener al menos cinco oraciones, con una oración temática al inicio y cuatro secundarias.",
+                "Tener exactamente tres oraciones, todas con la misma importancia.",
+                "Incluir solo una oración larga y compleja para evitar repeticiones.",
+                "Usar oraciones interrogativas para mantener el interés del lector."
+            ],
+            correct: 0,
+            explanation: "Tineo Tiquillahuanca (2023, p. 189) recomienda cinco o más oraciones con una temática al inicio y cuatro secundarias."
+        },
+        {
+            section: "Estrategias discursivas",
+            question: "¿Cuál de los siguientes subtipos discursivos NO corresponde a los mencionados por Álvarez y Ramírez (2010) para el texto expositivo?",
+            options: [
+                "Narración cronológica de eventos históricos.",
+                "Definición-descripción.",
+                "Comparación-contraste.",
+                "Causa-consecuencia."
+            ],
+            correct: 0,
+            explanation: "Álvarez Angulo y Ramírez Bravo (2010, p. 74) mencionan definición-descripción, comparación-contraste, causa-consecuencia, pero no narración."
+        },
+        {
+            section: "Cohesión textual",
+            question: "¿Qué recurso lingüístico cumple la función de 'llevar de la mano' al lector a través del texto, según los autores?",
+            options: [
+                "Los deícticos anafóricos y catafóricos.",
+                "El uso excesivo de sinónimos.",
+                "La repetición constante de la misma palabra.",
+                "Las referencias a fuentes externas."
+            ],
+            correct: 0,
+            explanation: "Álvarez Angulo y Ramírez Bravo (2010, p. 80) destacan que los deícticos anafóricos y catafóricos guían al lector."
+        },
+        {
+            section: "Herramientas de planificación",
+            question: "Díaz Blanca (2005) sugiere el uso de 'Hojas para Pensar' durante la planificación. ¿Cuál es su principal beneficio?",
+            options: [
+                "Liberan al escritor de la carga de recordar cada paso, permitiendo centrarse en la organización de ideas.",
+                "Sirven como borrador definitivo del texto.",
+                "Ayudan a corregir la ortografía automáticamente.",
+                "Son obligatorias para todos los textos académicos."
+            ],
+            correct: 0,
+            explanation: "Díaz Blanca (2005) indica que las 'Hojas para Pensar' funcionan como guía externa que facilita la organización."
+        }
+    ],
+    2: [
+        {
+            section: "Revisión y reescritura",
+            question: "Según Medina (2020), la fase de revisión no debe limitarse a la corrección ortográfica. ¿Qué aspectos debe abarcar?",
+            options: [
+                "Análisis de coherencia, cohesión y adecuación al contexto académico.",
+                "Solo verificar la extensión del texto y el número de párrafos.",
+                "Revisar exclusivamente las citas bibliográficas.",
+                "Confirmar que el texto tenga un título llamativo."
+            ],
+            correct: 0,
+            explanation: "Medina (2020), citado en Tineo Tiquillahuanca (2023, p. 184), señala que la revisión implica coherencia, cohesión y adecuación."
+        },
+        {
+            section: "Errores en comprensión lectora",
+            question: "¿Cuál es el error más común que cometen los estudiantes al abordar textos expositivos, según Hernández Narváez y Ramírez Bravo?",
+            options: [
+                "Limitarse a una lectura literal y a la copia mecánica de fragmentos.",
+                "Saltarse los títulos y subtítulos por considerarlos irrelevantes.",
+                "Leer en voz alta sin prestar atención al significado.",
+                "Subrayar todas las palabras desconocidas sin buscar su definición."
+            ],
+            correct: 0,
+            explanation: "Hernández Narváez y Ramírez Bravo (2013, p. 8) advierten que la copia mecánica impide el desarrollo de capacidades inferenciales."
+        },
+        {
+            section: "Estrategias de lectura",
+            question: "Antes de iniciar la lectura de un texto expositivo, Díaz Blanca (2005) recomienda activar conocimientos previos. ¿Qué herramientas sugiera para ello?",
+            options: [
+                "Reconocer claves explícitas como títulos, subtítulos y negritas.",
+                "Leer el texto completo de una vez para tener una visión global.",
+                "Buscar el significado de todas las palabras desconocidas en el diccionario.",
+                "Hacer un resumen del texto antes de leerlo."
+            ],
+            correct: 0,
+            explanation: "Díaz Blanca (2005, p. 303) sugiere reconocer claves explícitas para activar conocimientos previos."
+        },
+        {
+            section: "Desafíos en el ámbito profesional",
+            question: "¿Cuál es el principal desafío del texto expositivo en la vida profesional, según el módulo?",
+            options: [
+                "La capacidad para producir informes y proyectos de calidad se ve limitada por la falta de planificación y desconocimiento de la superestructura.",
+                "La falta de tiempo para escribir debido a las exigencias laborales.",
+                "El uso excesivo de tecnicismos que dificultan la comprensión.",
+                "La poca importancia que se le da a la escritura en el ámbito laboral."
+            ],
+            correct: 0,
+            explanation: "En la vida profesional, la falta de planificación y desconocimiento de la superestructura limitan el desempeño."
+        }
+    ],
+    3: [
+        {
+            section: "Modelo didáctico",
+            question: "¿En qué consiste el modelo didáctico propuesto por Tineo Tiquillahuanca (2023) para la redacción de textos expositivos académicos?",
+            options: [
+                "Un programa de escritura que considera la superestructura, las propiedades textuales y las características del texto expositivo.",
+                "Un enfoque exclusivamente gramatical basado en la corrección de oraciones.",
+                "La lectura de múltiples textos modelo para imitar su estilo.",
+                "El uso de herramientas digitales para traducir textos automáticamente."
+            ],
+            correct: 0,
+            explanation: "Tineo Tiquillahuanca (2023) describe un programa que considera superestructura, propiedades textuales y características del texto expositivo."
+        },
+        {
+            section: "Comprensión y representación mental",
+            question: "¿Qué significa que un tema sea 'mentalmente representable' en el contexto del texto expositivo?",
+            options: [
+                "Que el lector pueda comprenderlo a través de definiciones, ejemplos, imágenes y gráficas.",
+                "Que el lector pueda dibujarlo sin dificultad.",
+                "Que el texto sea lo suficientemente corto para memorizarlo.",
+                "Que el autor utilice un lenguaje muy sencillo y coloquial."
+            ],
+            correct: 0,
+            explanation: "El documento 'La lectura del texto expositivo' (s.f.) explica que para que algo sea comprensible debe ser mentalmente representable mediante definiciones, ejemplos, imágenes y gráficas."
+        },
+        {
+            section: "Estrategias de comprensión lectora",
+            question: "Díaz Blanca (2005) propone una estrategia de lectura dividida en tres momentos. ¿Cuál es el objetivo del momento 'durante la lectura'?",
+            options: [
+                "Identificar la superestructura y las marcas de cohesión como deícticos anafóricos.",
+                "Realizar un resumen del texto para luego memorizarlo.",
+                "Buscar información adicional en otras fuentes.",
+                "Leer el texto en voz alta para mejorar la pronunciación."
+            ],
+            correct: 0,
+            explanation: "Díaz Blanca (2005) indica que durante la lectura se debe identificar la superestructura y las marcas de cohesión."
+        },
+        {
+            section: "Retos y soluciones",
+            question: "¿Qué solución proponen Álvarez Angulo y Ramírez Bravo (2010) para afrontar los desafíos del texto expositivo?",
+            options: [
+                "Una Secuencia Didáctica (SD) estructurada en talleres que incluyen planificación y revisión cooperativa.",
+                "La realización de exámenes de comprensión lectora al final de cada unidad.",
+                "El uso de software de corrección automática.",
+                "La eliminación de textos expositivos del currículo universitario."
+            ],
+            correct: 0,
+            explanation: "Álvarez Angulo y Ramírez Bravo (2010) proponen una Secuencia Didáctica (SD) con talleres que enfatizan planificación y revisión cooperativa."
+        }
+    ]
+};
+
+// ================================================================
+//  PERSONAJES Y CONFIGURACIÓN
+// ================================================================
+const CHARACTERS = [
+    { id: 'plan', emoji: '🧠', name: 'El Planificador', role: 'Estratega', level: 0, difficulty: 'Fácil' },
+    { id: 'red', emoji: '✍️', name: 'El Redactor', role: 'Creador', level: 1, difficulty: 'Intermedio' },
+    { id: 'rev', emoji: '🔍', name: 'El Revisor', role: 'Crítico', level: 2, difficulty: 'Alto' },
+    { id: 'inv', emoji: '📚', name: 'El Investigador', role: 'Documentalista', level: 3, difficulty: 'Superior' }
+];
+
+const TOTAL_QS_PER_LEVEL = 4;
+const TIME_LIMIT = 15;
+const SEGMENT_PCT = 100 / TOTAL_QS_PER_LEVEL;
+
+// ================================================================
+//  SISTEMA DE SONIDOS
+// ================================================================
+class SoundFX {
+    constructor() {
+        this.ctx = null;
+        try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    play(freq, duration, type='sine', volume=0.3) {
+        if (!this.ctx) return;
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        } catch(e) {}
+    }
+    correct() { this.play(523, 0.15); setTimeout(()=>this.play(659,0.15),150); setTimeout(()=>this.play(784,0.2),300); }
+    wrong() { this.play(330,0.3,'sawtooth',0.2); setTimeout(()=>this.play(277,0.4,'sawtooth',0.2),300); }
+    timeout() { this.play(200,0.4,'square',0.15); setTimeout(()=>this.play(150,0.5,'square',0.15),400); }
+    victory() { [523,587,659,784].forEach((f,i)=>setTimeout(()=>this.play(f,0.2),i*150)); }
+    defeat() { this.play(300,0.3,'sawtooth',0.2); setTimeout(()=>this.play(250,0.3,'sawtooth',0.2),300); setTimeout(()=>this.play(200,0.5,'sawtooth',0.2),600); }
+    tick() { this.play(1000,0.05,'sine',0.1); }
+}
+const sound = new SoundFX();
+
+// ================================================================
+//  ESTADO GLOBAL
+// ================================================================
+let gameState = {
+    character: null,
+    questions: [],
+    currentQ: 0,
+    score: 0,
+    hits: 0,
+    totalTime: 0,
+    playerProgress: 0,
+    machineProgress: 0,
+    timer: TIME_LIMIT,
+    timerInterval: null,
+    isAnswered: false,
+    history: [],
+    gameOver: false,
+    lastTickSecond: -1,
+    student: null
+};
+
+// ================================================================
+//  DOM REFS
+// ================================================================
+const $ = id => document.getElementById(id);
+const screens = {
+    role: $('screen-role'),
+    studentReg: $('screen-student-reg'),
+    teacherReg: $('screen-teacher-reg'),
+    game: $('screen-game'),
+    result: $('screen-result'),
+    teacherPanel: $('screen-teacher-panel')
+};
+
+function showScreen(name) {
+    Object.keys(screens).forEach(key => screens[key].classList.remove('active'));
+    screens[name].classList.add('active');
+}
+
+// ================================================================
+//  SELECCIÓN DE ROL
+// ================================================================
+let selectedRole = null;
+document.querySelectorAll('.role-card').forEach(card => {
+    card.addEventListener('click', () => {
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedRole = card.dataset.role;
+        $('btnRoleContinue').disabled = false;
+        $('roleHint').textContent = `Rol seleccionado: ${selectedRole === 'student' ? 'Estudiante' : 'Docente'}`;
+    });
+});
+$('btnRoleContinue').addEventListener('click', () => {
+    if (!selectedRole) return;
+    if (selectedRole === 'student') showScreen('studentReg');
+    else showScreen('teacherReg');
+});
+$('btnBackRole').addEventListener('click', () => showScreen('role'));
+$('btnBackRole2').addEventListener('click', () => showScreen('role'));
+$('btnBackRole3').addEventListener('click', () => showScreen('role'));
+
+// ================================================================
+//  REGISTRO ESTUDIANTE
+// ================================================================
+$('btnStudentRegister').addEventListener('click', () => {
+    const name = $('studentName').value.trim();
+    const lastName = $('studentLastName').value.trim();
+    const grade = $('studentGrade').value;
+    const school = $('studentSchool').value;
+    const gender = $('studentGender').value;
+    if (!name || !lastName) { alert('Por favor, ingresa nombres y apellidos completos.'); return; }
+    const fullName = `${name} ${lastName}`;
+    gameState.student = { fullName, grade, school, gender, date: new Date().toISOString() };
+    showScreen('game');
+    showCharacterSelection();
+});
+
+// ================================================================
+//  MOSTRAR SELECCIÓN DE PERSONAJE
+// ================================================================
+function showCharacterSelection() {
+    const container = $('gameContainer');
+    container.innerHTML = `
+        <div style="background:var(--azul-profundo);border-radius:30px;padding:25px;width:100%;text-align:center;box-shadow:0 6px 0 var(--azul-noche);border:1px solid var(--gris-medio);">
+            <h3 style="font-family:var(--fuente-titulo);color:var(--mostaza);">Elige tu rol</h3>
+            <p style="color:var(--gris-claro);">Cada personaje tiene un nivel de dificultad diferente.</p>
+            <div class="char-grid" id="charGridGame" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:20px 0;"></div>
+            <button class="btn btn-primary" id="btnStartGame" disabled>🚀 Iniciar carrera</button>
+            <p id="charHintGame" style="margin-top:8px;color:var(--gris-medio);font-size:0.9rem;">Selecciona un personaje</p>
+        </div>
+    `;
+    const charGrid = $('charGridGame');
+    CHARACTERS.forEach(ch => {
+        const card = document.createElement('div');
+        card.className = 'char-card';
+        card.style.cssText = 'background:var(--azul-medio);border-radius:30px;padding:16px;text-align:center;cursor:pointer;border:4px solid transparent;transition:all 0.2s;';
+        card.dataset.id = ch.id;
+        card.innerHTML = `
+            <span style="font-size:3rem;display:block;">${ch.emoji}</span>
+            <div style="font-family:var(--fuente-titulo);font-weight:700;color:var(--blanco);">${ch.name}</div>
+            <div style="font-size:0.8rem;color:var(--gris-claro);">${ch.role}</div>
+            <div style="font-size:0.7rem;background:var(--mostaza);color:var(--azul-noche);display:inline-block;padding:0 12px;border-radius:30px;margin-top:4px;font-weight:700;">${ch.difficulty}</div>
+        `;
+        card.addEventListener('click', () => {
+            document.querySelectorAll('#charGridGame .char-card').forEach(c => c.style.borderColor = 'transparent');
+            card.style.borderColor = 'var(--mostaza)';
+            gameState.character = ch.id;
+            $('btnStartGame').disabled = false;
+            $('charHintGame').textContent = `✅ ${ch.emoji} ${ch.name} (${ch.difficulty}) seleccionado`;
+        });
+        charGrid.appendChild(card);
+    });
+    $('btnStartGame').addEventListener('click', startGame);
+}
+
+// ================================================================
+//  INICIO DEL JUEGO
+// ================================================================
+function startGame() {
+    if (!gameState.character) return;
+    const charData = CHARACTERS.find(c => c.id === gameState.character);
+    const level = charData.level;
+    let qs = shuffleArray([...QUESTION_BANK[level]]);
+    gameState.questions = qs;
+    gameState.currentQ = 0;
+    gameState.score = 0;
+    gameState.hits = 0;
+    gameState.totalTime = 0;
+    gameState.playerProgress = 0;
+    gameState.machineProgress = 0;
+    gameState.history = [];
+    gameState.gameOver = false;
+    gameState.isAnswered = false;
+
+    const container = $('gameContainer');
+    container.innerHTML = `
+        <div class="stats">
+            <span>🏆 <span id="scoreDisplay">0</span></span>
+            <span>✅ <span id="hitsDisplay">0</span>/<span id="totalQuestions">4</span></span>
+            <span>⏱️ <span id="timerDisplay">15</span>s</span>
+            <span>❓ <span id="qCounter">1</span>/4</span>
+        </div>
+        <div class="track-container">
+            <div class="track" id="track">
+                <div class="marker" id="marker" style="left:0%;"></div>
+                <div class="player-container" id="playerContainer" style="left:0%;">
+                    <div class="player-icon" id="playerIcon">${charData.emoji}</div>
+                    <div class="player-name" id="playerName">Tú</div>
+                </div>
+                <div class="machine-container" id="machineContainer" style="left:0%;">
+                    <div class="machine-icon" id="machineIcon">🤖</div>
+                    <div class="machine-name" id="machineName">UNAD</div>
+                </div>
+                <div class="progress-label" id="playerLabel" style="left:0%;">0%</div>
+                <div class="progress-label" id="machineLabel" style="left:0%;">0%</div>
+                <div class="machine-thought" id="machineThought">🤔 pensando...</div>
+            </div>
+        </div>
+        <div class="timer-bar">
+            <div class="timer-fill" id="timerFill" style="width:100%;"></div>
+        </div>
+        <div class="question-box">
+            <div class="question-text" id="questionText">Cargando pregunta...</div>
+            <div class="options-grid" id="optionsContainer"></div>
+        </div>
+        <div class="feedback" id="feedback">
+            <div id="feedbackMsg"></div>
+            <div class="ref" id="feedbackRef"></div>
+        </div>
+        <button class="btn btn-warning hidden" id="btnNext">➡️ Siguiente pregunta</button>
+    `;
+
+    // Asignar event listener al botón "Siguiente pregunta"
+    const btnNext = $('btnNext');
+    if (btnNext) {
+        btnNext.addEventListener('click', function() {
+            gameState.currentQ++;
+            if (gameState.currentQ < gameState.questions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        });
+    }
+
+    // Iniciar primera pregunta
+    setTimeout(loadQuestion, 100);
+}
+
+// ================================================================
+//  FUNCIONES DEL JUEGO
+// ================================================================
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+function formatTime(seconds) { return seconds.toFixed(1) + 's'; }
+function getElement(id) { return document.getElementById(id); }
+
+function loadQuestion() {
+    if (gameState.currentQ >= gameState.questions.length) {
+        endGame();
+        return;
+    }
+    gameState.isAnswered = false;
+    const feedback = getElement('feedback');
+    if (feedback) { feedback.classList.remove('show','correct','wrong'); }
+    const btnNext = getElement('btnNext');
+    if (btnNext) btnNext.classList.add('hidden');
+    const machineThought = getElement('machineThought');
+    if (machineThought) machineThought.classList.remove('active');
+
+    const q = gameState.questions[gameState.currentQ];
+    const qText = getElement('questionText');
+    if (qText) qText.textContent = `${gameState.currentQ+1}. ${q.question}`;
+    const qCounter = getElement('qCounter');
+    if (qCounter) qCounter.textContent = gameState.currentQ + 1;
+
+    const opts = q.options.map((text, idx) => ({ text, idx }));
+    const shuffled = shuffleArray([...opts]);
+    const container = getElement('optionsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+    shuffled.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.dataset.originalIdx = opt.idx;
+        btn.innerHTML = `<span class="letter">${letters[i]}</span> ${opt.text}`;
+        btn.addEventListener('click', () => handleAnswer(btn, opt.idx));
+        container.appendChild(btn);
+    });
+
+    startTimer();
+    updateStats();
+}
+
+function handleAnswer(btn, selectedIdx) {
+    if (gameState.isAnswered) return;
+    gameState.isAnswered = true;
+    clearInterval(gameState.timerInterval);
+    const machineThought = getElement('machineThought');
+    if (machineThought) machineThought.classList.remove('active');
+
+    const q = gameState.questions[gameState.currentQ];
+    const correct = q.correct;
+    const isCorrect = (selectedIdx === correct);
+
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach((b) => {
+        const origIdx = parseInt(b.dataset.originalIdx);
+        if (origIdx === correct) b.classList.add('correct');
+        if (b === btn && !isCorrect) b.classList.add('wrong');
+    });
+
+    const timeLeft = gameState.timer;
+    const speedBonus = Math.round((timeLeft / TIME_LIMIT) * 500);
+    const basePoints = 1000;
+    let points = 0;
+
+    if (isCorrect) {
+        points = basePoints + speedBonus;
+        gameState.score += points;
+        gameState.hits++;
+        gameState.totalTime += timeLeft;
+        const progressBonus = (timeLeft / TIME_LIMIT) * SEGMENT_PCT;
+        gameState.playerProgress = Math.min(100, gameState.playerProgress + (SEGMENT_PCT * 0.5 + progressBonus * 0.5));
+        sound.correct();
+    } else {
+        points = 0;
+        sound.wrong();
+    }
+
+    const machineAdvance = SEGMENT_PCT * (0.3 + Math.random() * 0.4);
+    gameState.machineProgress = Math.min(100, gameState.machineProgress + machineAdvance);
+
+    gameState.history.push({
+        question: q.question,
+        section: q.section,
+        selected: q.options[selectedIdx],
+        correct: q.options[correct],
+        isCorrect: isCorrect,
+        timeLeft: timeLeft,
+        points: points
+    });
+
+    const feedback = getElement('feedback');
+    if (feedback) {
+        feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+        const msg = getElement('feedbackMsg');
+        if (msg) {
+            msg.innerHTML = isCorrect ?
+                `✅ ¡Correcto! +${points} pts (base ${basePoints} + bono ${speedBonus})` :
+                `❌ Incorrecto. La correcta era: <strong>${q.options[correct]}</strong>`;
+        }
+        const ref = getElement('feedbackRef');
+        if (ref) ref.textContent = `📖 ${q.explanation} (Sección: ${q.section})`;
+    }
+
+    updateTrack();
+    updateStats();
+    const btnNext = getElement('btnNext');
+    if (btnNext) btnNext.classList.remove('hidden');
+
+    if (gameState.playerProgress >= 100 || gameState.machineProgress >= 100) {
+        setTimeout(() => endGame(), 800);
+    }
+}
+
+function startTimer() {
+    gameState.timer = TIME_LIMIT;
+    gameState.lastTickSecond = Math.ceil(gameState.timer);
+    const timerDisplay = getElement('timerDisplay');
+    if (timerDisplay) timerDisplay.textContent = gameState.timer;
+    const timerFill = getElement('timerFill');
+    if (timerFill) { timerFill.style.width = '100%'; timerFill.className = 'timer-fill'; }
+    clearInterval(gameState.timerInterval);
+
+    gameState.timerInterval = setInterval(() => {
+        gameState.timer -= 0.1;
+        const currentSecond = Math.ceil(gameState.timer);
+        if (currentSecond !== gameState.lastTickSecond && currentSecond > 0) {
+            gameState.lastTickSecond = currentSecond;
+            sound.tick();
+        }
+        if (gameState.timer <= 0) {
+            gameState.timer = 0;
+            clearInterval(gameState.timerInterval);
+            if (!gameState.isAnswered) {
+                gameState.isAnswered = true;
+                sound.timeout();
+                const machineThought = getElement('machineThought');
+                if (machineThought) machineThought.classList.remove('active');
+                const q = gameState.questions[gameState.currentQ];
+                const allBtns = document.querySelectorAll('.option-btn');
+                allBtns.forEach(b => {
+                    b.classList.add('disabled');
+                    if (parseInt(b.dataset.originalIdx) === q.correct) b.classList.add('correct');
+                });
+                const machineAdvance = SEGMENT_PCT * (0.3 + Math.random() * 0.4);
+                gameState.machineProgress = Math.min(100, gameState.machineProgress + machineAdvance);
+                gameState.history.push({
+                    question: q.question,
+                    section: q.section,
+                    selected: 'Tiempo agotado',
+                    correct: q.options[q.correct],
+                    isCorrect: false,
+                    timeLeft: 0,
+                    points: 0
+                });
+                const feedback = getElement('feedback');
+                if (feedback) {
+                    feedback.className = 'feedback show wrong';
+                    const msg = getElement('feedbackMsg');
+                    if (msg) msg.innerHTML = `⏰ Tiempo agotado. La correcta era: <strong>${q.options[q.correct]}</strong>`;
+                    const ref = getElement('feedbackRef');
+                    if (ref) ref.textContent = `📖 ${q.explanation} (Sección: ${q.section})`;
+                }
+                updateTrack();
+                updateStats();
+                const btnNext = getElement('btnNext');
+                if (btnNext) btnNext.classList.remove('hidden');
+                if (gameState.playerProgress >= 100 || gameState.machineProgress >= 100) {
+                    setTimeout(() => endGame(), 800);
+                }
+            }
+        }
+        const pct = (gameState.timer / TIME_LIMIT) * 100;
+        const timerFill = getElement('timerFill');
+        if (timerFill) {
+            timerFill.style.width = pct + '%';
+            if (pct > 50) timerFill.className = 'timer-fill';
+            else if (pct > 25) timerFill.className = 'timer-fill warning';
+            else timerFill.className = 'timer-fill danger';
+        }
+        const timerDisplay = getElement('timerDisplay');
+        if (timerDisplay) timerDisplay.textContent = Math.ceil(gameState.timer);
+    }, 100);
+}
+
+function updateStats() {
+    const scoreDisplay = getElement('scoreDisplay');
+    if (scoreDisplay) scoreDisplay.textContent = gameState.score;
+    const hitsDisplay = getElement('hitsDisplay');
+    if (hitsDisplay) hitsDisplay.textContent = gameState.hits;
+}
+function updateTrack() {
+    const pPct = gameState.playerProgress;
+    const mPct = gameState.machineProgress;
+    const playerContainer = getElement('playerContainer');
+    if (playerContainer) playerContainer.style.left = pPct + '%';
+    const machineContainer = getElement('machineContainer');
+    if (machineContainer) machineContainer.style.left = mPct + '%';
+    const playerLabel = getElement('playerLabel');
+    if (playerLabel) { playerLabel.textContent = Math.round(pPct) + '%'; playerLabel.style.left = pPct + '%'; }
+    const machineLabel = getElement('machineLabel');
+    if (machineLabel) { machineLabel.textContent = Math.round(mPct) + '%'; machineLabel.style.left = mPct + '%'; }
+}
+
+function endGame() {
+    clearInterval(gameState.timerInterval);
+    gameState.gameOver = true;
+    showScreen('result');
+
+    const playerWon = gameState.playerProgress >= 100 || (gameState.playerProgress > gameState.machineProgress && gameState.currentQ >= gameState.questions.length);
+    const tie = gameState.playerProgress === gameState.machineProgress && gameState.currentQ >= gameState.questions.length;
+
+    $('resultEmoji').textContent = playerWon ? '🏆' : (tie ? '🤝' : '📚');
+    $('resultTitle').textContent = playerWon ? '¡Victoria!' : (tie ? '¡Empate!' : '¡Sigue adelante!');
+    $('resultSub').textContent = playerWon ? 'Has superado a la Máquina UNAD. ¡Excelente!' :
+                (tie ? 'Has igualado a la Máquina UNAD. ¡Sigue mejorando!' :
+                'La Máquina UNAD te superó. Revisa los conceptos y vuelve a intentarlo.');
+
+    const grade = (gameState.hits / TOTAL_QS_PER_LEVEL) * 5;
+    $('finalGrade').textContent = grade.toFixed(1);
+    $('finalHits').textContent = `${gameState.hits}/${TOTAL_QS_PER_LEVEL}`;
+    const avgTime = gameState.hits > 0 ? (gameState.totalTime / gameState.hits) : 0;
+    $('finalAvgTime').textContent = avgTime > 0 ? formatTime(avgTime) : '--';
+
+    let qualitative = '';
+    const pct = (gameState.hits / TOTAL_QS_PER_LEVEL) * 100;
+    if (pct === 100) qualitative = '🌟 ¡Excelente! Dominas completamente el tema. Has demostrado un conocimiento profundo y una gran rapidez.';
+    else if (pct >= 75) qualitative = '👍 Muy bien. Tienes un buen dominio del contenido. Revisa los detalles de las preguntas que fallaste para afianzar conceptos.';
+    else if (pct >= 50) qualitative = '📖 Buen esfuerzo. Aún hay aspectos que reforzar. Te sugerimos repasar la estructura y las estrategias discursivas del texto expositivo.';
+    else qualitative = '🔁 Es momento de repasar. Vuelve a leer el módulo, presta atención a las definiciones y ejemplos. ¡Tú puedes!';
+    $('qualitativeText').textContent = qualitative;
+
+    if (playerWon) sound.victory();
+    else sound.defeat();
+
+    saveGameRecord();
+}
+
+function saveGameRecord() {
+    const record = {
+        student: gameState.student,
+        character: gameState.character,
+        characterName: CHARACTERS.find(c=>c.id===gameState.character)?.name || 'N/A',
+        score: gameState.score,
+        hits: gameState.hits,
+        total: TOTAL_QS_PER_LEVEL,
+        grade: ((gameState.hits / TOTAL_QS_PER_LEVEL) * 5).toFixed(1),
+        avgTime: gameState.hits > 0 ? (gameState.totalTime / gameState.hits) : 0,
+        playerProgress: gameState.playerProgress,
+        machineProgress: gameState.machineProgress,
+        result: gameState.playerProgress >= 100 ? 'Victoria' : (gameState.playerProgress > gameState.machineProgress ? 'Victoria' : 'Derrota'),
+        details: gameState.history,
+        date: new Date().toISOString()
+    };
+    let history = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+    history.push(record);
+    localStorage.setItem('expositivoRecords', JSON.stringify(history));
+}
+
+$('btnRetry').addEventListener('click', () => {
+    showScreen('game');
+    showCharacterSelection();
+});
+$('btnHomeStudent').addEventListener('click', () => {
+    showScreen('role');
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    selectedRole = null;
+    $('btnRoleContinue').disabled = true;
+    $('roleHint').textContent = 'Selecciona un rol para continuar';
+});
+
+// ================================================================
+//  PANEL DOCENTE
+// ================================================================
+$('btnTeacherRegister').addEventListener('click', () => {
+    const name = $('teacherName').value.trim();
+    const email = $('teacherEmail').value.trim();
+    if (!name || !email) { alert('Por favor, ingresa nombre y correo institucional.'); return; }
+    if (!email.endsWith('@unad.edu.co')) { alert('El correo debe ser institucional de la UNAD (@unad.edu.co).'); return; }
+    showScreen('teacherPanel');
+    renderTeacherPanel();
+});
+
+function renderTeacherPanel() {
+    const records = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+    const schools = [...new Set(records.map(r => r.student?.school || 'N/A'))];
+    const grades = [...new Set(records.map(r => r.student?.grade || 'N/A'))];
+    const genders = [...new Set(records.map(r => r.student?.gender || 'N/A'))];
+    const schoolSelect = $('filterSchool');
+    const gradeSelect = $('filterGrade');
+    const genderSelect = $('filterGender');
+    schoolSelect.innerHTML = '<option value="">Todas las instituciones</option>' + schools.map(s => `<option value="${s}">${s}</option>`).join('');
+    gradeSelect.innerHTML = '<option value="">Todos los grados</option>' + grades.map(g => `<option value="${g}">${g}</option>`).join('');
+    genderSelect.innerHTML = '<option value="">Todos los géneros</option>' + genders.map(g => `<option value="${g}">${g}</option>`).join('');
+
+    applyFilters();
+    // KPIs
+    const totalStudents = records.length;
+    const avgGrade = records.length ? records.reduce((a,b) => a + parseFloat(b.grade), 0) / records.length : 0;
+    const approved = records.filter(r => parseFloat(r.grade) >= 3.0).length;
+    const aprobacion = records.length ? (approved / records.length * 100) : 0;
+    $('kpiTotalEst').textContent = totalStudents;
+    $('kpiPromedio').textContent = avgGrade.toFixed(1);
+    $('kpiAprobacion').textContent = aprobacion.toFixed(0) + '%';
+    $('kpiPartidas').textContent = records.length;
+    drawChart(records);
+}
+
+function applyFilters() {
+    const records = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+    const school = $('filterSchool').value;
+    const grade = $('filterGrade').value;
+    const gender = $('filterGender').value;
+    const nameFilter = $('filterName').value.toLowerCase();
+
+    let filtered = records.filter(r => {
+        const s = r.student || {};
+        return (!school || s.school === school) &&
+               (!grade || s.grade === grade) &&
+               (!gender || s.gender === gender) &&
+               (!nameFilter || (s.fullName || '').toLowerCase().includes(nameFilter));
+    });
+
+    const studentsMap = new Map();
+    filtered.forEach(r => {
+        const key = r.student?.fullName + '|' + r.student?.school + '|' + r.student?.grade + '|' + r.student?.gender;
+        if (!studentsMap.has(key) || new Date(r.date) > new Date(studentsMap.get(key).date)) {
+            studentsMap.set(key, r);
+        }
+    });
+    const uniqueStudents = Array.from(studentsMap.values());
+
+    const tbody = $('tablaBody');
+    tbody.innerHTML = '';
+    if (uniqueStudents.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--gris-medio);">No hay registros con esos filtros.</td></tr>';
+        return;
+    }
+    uniqueStudents.forEach((r, idx) => {
+        const s = r.student || {};
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong>${s.fullName || 'N/A'}</strong></td>
+            <td>${s.school || 'N/A'}</td>
+            <td>${s.grade || 'N/A'}</td>
+            <td>${s.gender || 'N/A'}</td>
+            <td><span class="tag" style="background:${parseFloat(r.grade)>=3?'#22C55E':'#EF4444'};color:var(--blanco);">${r.grade}</span></td>
+            <td>${r.details ? r.details.length : 0}</td>
+            <td><button class="btn-small" data-key="${s.fullName}|${s.school}|${s.grade}|${s.gender}">Ver informe</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.querySelectorAll('.btn-small').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const key = this.dataset.key;
+            const records = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+            const record = records.filter(r => {
+                const s = r.student || {};
+                const k = `${s.fullName}|${s.school}|${s.grade}|${s.gender}`;
+                return k === key;
+            }).sort((a,b) => new Date(b.date) - new Date(a.date))[0];
+            if (record) showStudentReport(record);
+        });
+    });
+
+    drawChart(filtered);
+}
+
+$('filterSchool').addEventListener('change', applyFilters);
+$('filterGrade').addEventListener('change', applyFilters);
+$('filterGender').addEventListener('change', applyFilters);
+$('filterName').addEventListener('input', applyFilters);
+
+function drawChart(records) {
+    const canvas = $('chartCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const width = canvas.parentElement.clientWidth - 40;
+    canvas.width = width * devicePixelRatio;
+    canvas.height = 200 * devicePixelRatio;
+    canvas.style.width = width + 'px';
+    canvas.style.height = '200px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+
+    const groups = {};
+    records.forEach(r => {
+        const school = r.student?.school || 'N/A';
+        if (!groups[school]) groups[school] = { sum: 0, count: 0 };
+        groups[school].sum += parseFloat(r.grade);
+        groups[school].count += 1;
+    });
+    const labels = Object.keys(groups);
+    const data = labels.map(l => groups[l].sum / groups[l].count);
+
+    const padding = { top: 30, bottom: 40, left: 40, right: 20 };
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = 200 - padding.top - padding.bottom;
+    const maxVal = Math.max(...data, 5);
+
+    ctx.clearRect(0, 0, width, 200);
+    ctx.fillStyle = '#EAB308';
+    ctx.font = 'bold 14px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Rendimiento promedio por institución', width/2, 20);
+
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, padding.top);
+    ctx.lineTo(padding.left, padding.top + chartHeight);
+    ctx.lineTo(width - padding.right, padding.top + chartHeight);
+    ctx.stroke();
+
+    const barWidth = Math.min(40, chartWidth / labels.length * 0.6);
+    const gap = chartWidth / labels.length;
+    data.forEach((val, i) => {
+        const x = padding.left + i * gap + (gap - barWidth) / 2;
+        const h = (val / maxVal) * chartHeight;
+        const y = padding.top + chartHeight - h;
+        const grad = ctx.createLinearGradient(x, y, x, padding.top + chartHeight);
+        grad.addColorStop(0, '#3B82F6');
+        grad.addColorStop(1, '#1E293B');
+        ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(0,0,0,0.3)';
+        ctx.shadowBlur = 8;
+        ctx.fillRect(x, y, barWidth, h);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '10px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[i], x + barWidth/2, padding.top + chartHeight + 16);
+        ctx.fillStyle = '#EAB308';
+        ctx.font = 'bold 12px Montserrat, sans-serif';
+        ctx.fillText(val.toFixed(1), x + barWidth/2, y - 6);
+    });
+}
+
+function showStudentReport(record) {
+    const modal = $('modalInforme');
+    modal.classList.add('active');
+    const s = record.student || {};
+    $('modalStudentName').textContent = `📋 Informe de ${s.fullName || 'Estudiante'}`;
+
+    const body = $('modalBody');
+    const details = record.details || [];
+    const corrects = details.filter(d => d.isCorrect);
+    const wrongs = details.filter(d => !d.isCorrect);
+    const temas = {};
+    details.forEach(d => {
+        const section = d.section || 'General';
+        if (!temas[section]) temas[section] = { total: 0, correct: 0 };
+        temas[section].total++;
+        if (d.isCorrect) temas[section].correct++;
+    });
+
+    let html = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+            <div style="background:var(--azul-medio);padding:12px;border-radius:20px;text-align:center;">
+                <div style="font-weight:700;color:var(--mostaza);">Nota final</div>
+                <div style="font-size:2rem;font-weight:900;color:var(--blanco);">${record.grade}</div>
+            </div>
+            <div style="background:var(--azul-medio);padding:12px;border-radius:20px;text-align:center;">
+                <div style="font-weight:700;color:var(--mostaza);">Aciertos</div>
+                <div style="font-size:2rem;font-weight:900;color:var(--blanco);">${record.hits}/${record.total}</div>
+            </div>
+        </div>
+        <div style="background:var(--azul-medio);padding:12px;border-radius:20px;margin:12px 0;">
+            <h4 style="font-family:var(--fuente-titulo);color:var(--mostaza);">📊 Desempeño por temática</h4>
+            ${Object.keys(temas).map(t => `
+                <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--gris-medio);color:var(--blanco);">
+                    <span>${t}</span>
+                    <span>${temas[t].correct}/${temas[t].total} (${Math.round(temas[t].correct/temas[t].total*100)}%)</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    const fortalezas = [];
+    const debilidades = [];
+    Object.keys(temas).forEach(t => {
+        const pct = temas[t].correct / temas[t].total * 100;
+        if (pct >= 75) fortalezas.push(`${t} (${Math.round(pct)}%)`);
+        else if (pct < 50) debilidades.push(`${t} (${Math.round(pct)}%)`);
+    });
+    if (fortalezas.length === 0) fortalezas.push('Aún no hay fortalezas claras, sigue practicando.');
+    if (debilidades.length === 0) debilidades.push('¡Buen trabajo! No hay debilidades significativas.');
+
+    html += `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;">
+            <div class="col"><h4>✅ Fortalezas</h4><ul>${fortalezas.map(f => `<li>${f}</li>`).join('')}</ul></div>
+            <div class="col"><h4>⚠️ Debilidades</h4><ul>${debilidades.map(d => `<li>${d}</li>`).join('')}</ul></div>
+        </div>
+        <div style="background:var(--azul-medio);padding:12px;border-radius:20px;margin:12px 0;">
+            <h4 style="font-family:var(--fuente-titulo);color:var(--mostaza);">📝 Plan de mejora</h4>
+            <ul style="list-style:none;padding:0;color:var(--blanco);">
+                ${debilidades.map(d => `<li style="padding:4px 0;">🔹 Repasar los temas de <strong>${d}</strong>. Revisar las definiciones y ejemplos del módulo.</li>`).join('')}
+                ${debilidades.length === 0 ? '<li>🔹 Continúa con el mismo nivel de estudio, ya que dominas los conceptos.</li>' : ''}
+                <li>🔹 Realizar ejercicios de redacción y comprensión de textos expositivos.</li>
+                <li>🔹 Utilizar las "Hojas para Pensar" durante la planificación.</li>
+            </ul>
+        </div>
+    `;
+
+    body.innerHTML = html;
+}
+
+$('modalClose').addEventListener('click', () => $('modalInforme').classList.remove('active'));
+$('modalInforme').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+});
+
+// ================================================================
+//  EXPORTACIONES
+// ================================================================
+function exportCSV() {
+    const records = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+    if (!records.length) { alert('No hay registros para exportar.'); return; }
+    let csv = 'Estudiante,Institución,Grado,Género,Nota,Aciertos,Total,Resultado,Fecha\n';
+    records.forEach(r => {
+        const s = r.student || {};
+        csv += `"${s.fullName||'N/A'}","${s.school||'N/A'}","${s.grade||'N/A'}","${s.gender||'N/A'}",${r.grade},${r.hits},${r.total},"${r.result}",${r.date}\n`;
+    });
+    downloadFile(csv, 'reporte_expositivo.csv', 'text/csv');
+}
+function exportJSON() {
+    const records = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+    if (!records.length) { alert('No hay registros para exportar.'); return; }
+    downloadFile(JSON.stringify(records, null, 2), 'reporte_expositivo.json', 'application/json');
+}
+function reportNotes() {
+    const records = JSON.parse(localStorage.getItem('expositivoRecords') || '[]');
+    if (!records.length) { alert('No hay datos para reportar.'); return; }
+    let csv = 'Estudiante,Institución,Grado,Género,Nota,Aciertos,Total,Resultado,Fecha\n';
+    records.forEach(r => {
+        const s = r.student || {};
+        csv += `"${s.fullName||'N/A'}","${s.school||'N/A'}","${s.grade||'N/A'}","${s.gender||'N/A'}",${r.grade},${r.hits},${r.total},"${r.result}",${r.date}\n`;
+    });
+    downloadFile(csv, 'reporte_notas_expositivo.csv', 'text/csv');
+    alert('✅ Archivo CSV descargado. Por favor, súbelo al enlace de Google Drive:\nhttps://drive.google.com/drive/folders/1JYX6_V3a76hVlYgrdMw8t5MGfa4sdGjHUI9xxs29yeAd9-pbjCabESlesOZzhcMIA1YJvr-l?usp=drive_link');
+}
+function downloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
+$('btnExportCSV').addEventListener('click', exportCSV);
+$('btnExportJSON').addEventListener('click', exportJSON);
+$('btnReportNotes').addEventListener('click', reportNotes);
+
+// ================================================================
+//  INICIALIZAR
+// ================================================================
+showScreen('role');
+</script>
+</body>
+</html>
